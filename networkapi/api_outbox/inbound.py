@@ -84,8 +84,18 @@ def _translate_fks(table, values):
 
 def _attnames(model, row):
     """Converte nomes de coluna (id_asn) para atributos do Django (asn_id)."""
-    by_column = dict((field.column, field.attname) for field in model._meta.concrete_fields)
+    by_column = dict((field.column, field.attname) for field in model._meta.fields)
     return dict((by_column[column], value) for column, value in row.items() if column in by_column)
+
+
+def _not_null_text(model, attrs):
+    """O legado grava texto NOT NULL. Um None vindo do BGP vira string vazia."""
+    for field in model._meta.fields:
+        if field.attname not in attrs or attrs[field.attname] is not None or field.null:
+            continue
+        if field.get_internal_type() in ('CharField', 'TextField'):
+            attrs[field.attname] = ''
+    return attrs
 
 
 def apply_event(envelope):
@@ -113,7 +123,7 @@ def apply_event(envelope):
         else:
             values = _translate_fks(table, row_for_legacy(table, envelope['payload']))
             values.pop('id', None)
-            attrs = _attnames(model, values)
+            attrs = _not_null_text(model, _attnames(model, values))
             if current is None:
                 current = model(**attrs)
             else:

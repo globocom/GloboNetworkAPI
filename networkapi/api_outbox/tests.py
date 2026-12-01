@@ -1,13 +1,16 @@
 # -*- coding: utf-8 -*-
 """Tests for the outbox capture and the relay (ADR-0003)."""
 import json
+import uuid
 
 from django.test import TestCase
 
 from networkapi.api_asn.models import Asn
 from networkapi.api_asn.models import AsnEquipment
 from networkapi.api_outbox.capture import suppressed_capture
+from networkapi.api_outbox.inbound import apply_event
 from networkapi.api_outbox.models import OutboxEvent
+from networkapi.api_outbox.models import ReplicaIdMap
 from networkapi.api_outbox.relay import relay_pending
 from networkapi.api_outbox.relay import STATUS_DEAD
 from networkapi.api_outbox.relay import STATUS_PENDING
@@ -155,3 +158,37 @@ class OutboxCascadeTest(TestCase):
             for e in OutboxEvent.objects.filter(op='delete')
         )
         self.assertEqual(deletes, set([('asn', asn_id), ('asn_equipment', link_id)]))
+
+
+class OutboxInboundTest(TestCase):
+
+    def _envelope(self, aggregate_id, version, name, event_id=None, op='upsert'):
+        return {
+            'event_id': event_id or str(uuid.uuid4()),
+            'aggregate': 'asn',
+            'aggregate_id': aggregate_id,
+            'op': op,
+            'version': version,
+            'origin': 'bgp',
+            'occurred_at': '2026-12-01T00:00:00',
+            'payload': {'id': aggregate_id, 'name': name, 'description': None, 'type': 'eBGP'},
+        }
+
+    def test_insert_maps_remote_id_and_emits_no_event(self):
+        self.assertEqual(apply_event(self._envelope(900, 3, '64800')), 'applied')
+
+        asn = Asn.objects.get(name='64800')
+        self.assertEqual(asn.version, 3)
+        self.assertEqual(ReplicaIdMap.objects.get(aggregate='asn', remote_id=900).local_id, asn.id)
+        self.assertEqual(OutboxEvent.objects.count(), 0)
+
+    def test_same_event_id_is_applied_once(self):
+        envelope = self._envelope(901, 1, '64801')
+        self.assertEqual(apply_event(envelope), 'applied')
+        self.assertEqual(apply_event(envelope), 'duplicate')
+        self.assertEqual(Asn.objects.filter(name='64801').count(), 1)
+
+    def test_older_version_is_ignored(self):
+        apply_event(self._envelope(902, 5, '64802'))
+        self.assertEqual(apply_event(self._envelope(902, 2, 'velho')), 'stale')
+        self.assertEqual(Asn.objects.get(name='64802').version, 5)

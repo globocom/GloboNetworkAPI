@@ -18,7 +18,6 @@ from django.db.models.signals import post_save
 from django.db.models.signals import pre_delete
 from django.db.models.signals import pre_save
 
-from networkapi.api_outbox.models import OutboxEvent
 
 # Tables replicated to the BGP microservice. Must match src/outbox/capture.py in networkapi-bgp.
 TRACKED_TABLES = frozenset([
@@ -59,7 +58,7 @@ def _is_tracked(model):
 def _serialize(instance):
     """Column values keyed by DB column name, the same keys the BGP service uses."""
     data = {}
-    for field in instance._meta.concrete_fields:
+    for field in instance._meta.fields:
         value = getattr(instance, field.attname)
         if isinstance(value, (datetime, date)):
             value = value.isoformat()
@@ -77,6 +76,9 @@ def _next_version(model, instance):
 
 
 def _record(table, aggregate_id, op, version, payload):
+    # Imported here: models.py imports this module at its bottom, so a top-level import cycles.
+    from networkapi.api_outbox.models import OutboxEvent
+
     OutboxEvent.objects.create(
         event_id=str(uuid.uuid4()),
         aggregate=table,
