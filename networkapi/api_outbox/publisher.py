@@ -11,7 +11,8 @@ import time
 
 import requests
 
-PUBSUB_PUBLISH_URL = 'https://pubsub.googleapis.com/v1/projects/{project}/topics/{topic}:publish'
+PUBSUB_BASE_URL = 'https://pubsub.googleapis.com/v1'
+PUBSUB_PUBLISH_URL = PUBSUB_BASE_URL + '/projects/{project}/topics/{topic}:publish'
 TOKEN_URL = 'https://oauth2.googleapis.com/token'
 PUBSUB_SCOPE = 'https://www.googleapis.com/auth/pubsub'
 JWT_GRANT_TYPE = 'urn:ietf:params:oauth:grant-type:jwt-bearer'

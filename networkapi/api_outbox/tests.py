@@ -5,6 +5,7 @@ import json
 from django.test import TestCase
 
 from networkapi.api_asn.models import Asn
+from networkapi.api_asn.models import AsnEquipment
 from networkapi.api_outbox.capture import suppressed_capture
 from networkapi.api_outbox.models import OutboxEvent
 from networkapi.api_outbox.relay import relay_pending
@@ -135,3 +136,22 @@ class OutboxRelayTest(TestCase):
         event = _events()[0]
         self.assertEqual(event.status, STATUS_DEAD)
         self.assertEqual(event.attempts, 3)
+
+
+class OutboxCascadeTest(TestCase):
+
+    def test_cascade_delete_emits_delete_for_parent_and_children(self):
+        asn = Asn(name='64700')
+        asn.save()
+        link = AsnEquipment(asn=asn)
+        link.save()
+        asn_id, link_id = asn.id, link.id
+        OutboxEvent.objects.all().delete()
+
+        asn.delete()
+
+        deletes = set(
+            (e.aggregate, e.aggregate_id)
+            for e in OutboxEvent.objects.filter(op='delete')
+        )
+        self.assertEqual(deletes, set([('asn', asn_id), ('asn_equipment', link_id)]))

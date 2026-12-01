@@ -44,6 +44,9 @@ OUTBOX_PUBLISH_ENABLED = os.getenv('NETWORKAPI_OUTBOX_PUBLISH_ENABLED', '0') == 
 PUBSUB_PROJECT_ID = os.getenv('NETWORKAPI_PUBSUB_PROJECT_ID', '')
 PUBSUB_TOPIC = os.getenv('NETWORKAPI_PUBSUB_TOPIC', 'networkapi-legacy-bgp-events')
 PUBSUB_SA_KEY_FILE = os.getenv('NETWORKAPI_PUBSUB_SA_KEY_FILE', '')
+# Inbound: events from the BGP service (ADR-0003). Consumption stays off until rollout.
+OUTBOX_CONSUME_ENABLED = os.getenv('NETWORKAPI_OUTBOX_CONSUME_ENABLED', '0') == '1'
+PUBSUB_SUBSCRIPTION = os.getenv('NETWORKAPI_PUBSUB_SUBSCRIPTION', 'networkapi-legacy-bgp-consumer')
 
 # Aplicação rodando em modo Debug
 DEBUG = os.getenv('NETWORKAPI_DEBUG', '0') == '1'
