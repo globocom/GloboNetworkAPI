@@ -171,3 +171,6 @@ python manage.py test networkapi/api_neighbor.v4.tests.neighbor_v6.sanity.sync.t
 python manage.py test networkapi/api_neighbor.v4.tests.neighbor_v6.sanity.sync.test_get.py
 python manage.py test networkapi/api_neighbor.v4.tests.neighbor_v6.sanity.sync.test_post.py
 python manage.py test networkapi/api_neighbor.v4.tests.neighbor_v6.sanity.sync.test_put.py
+echo ""
+echo "=============== Tests for Outbox (ADR-0003) ================="
+python manage.py test networkapi/api_outbox/tests.py
