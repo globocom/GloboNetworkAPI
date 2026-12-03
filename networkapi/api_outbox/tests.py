@@ -192,3 +192,15 @@ class OutboxInboundTest(TestCase):
         apply_event(self._envelope(902, 5, '64802'))
         self.assertEqual(apply_event(self._envelope(902, 2, 'velho')), 'stale')
         self.assertEqual(Asn.objects.get(name='64802').version, 5)
+
+
+class OutboxSkipUnlinkedAsnEquipmentTest(TestCase):
+
+    def test_asn_equipment_without_equipment_is_not_captured(self):
+        asn = Asn(name='64900')
+        asn.save()
+        OutboxEvent.objects.all().delete()
+
+        AsnEquipment(asn=asn).save()
+
+        self.assertEqual(OutboxEvent.objects.filter(aggregate='asn_equipment').count(), 0)
