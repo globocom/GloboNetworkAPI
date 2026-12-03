@@ -157,7 +157,9 @@ class OutboxCascadeTest(TestCase):
             (e.aggregate, e.aggregate_id)
             for e in OutboxEvent.objects.filter(op='delete')
         )
-        self.assertEqual(deletes, set([('asn', asn_id), ('asn_equipment', link_id)]))
+        # Decisão 4: o vínculo sem equipamento não é replicado, então não gera delete.
+        self.assertEqual(deletes, set([('asn', asn_id)]))
+        self.assertNotIn(link_id, [e.aggregate_id for e in OutboxEvent.objects.filter(aggregate='asn_equipment')])
 
 
 class OutboxInboundTest(TestCase):
