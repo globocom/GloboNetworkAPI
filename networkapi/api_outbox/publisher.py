@@ -60,13 +60,21 @@ def _sign_jwt(claims, private_key_pem):
 class ServiceAccountTokenProvider(object):
     """Access token for a service account key file. Cached until shortly before expiry."""
 
-    def __init__(self, key_file):
-        with open(key_file) as handle:
-            key = json.load(handle)
+    def __init__(self, key_file=None, key_json=None):
+        if key_json:
+            key = json.loads(key_json)
+        else:
+            with open(key_file) as handle:
+                key = json.load(handle)
         self._email = key['client_email']
         self._private_key = key['private_key']
         self._token = None
         self._expires_at = 0
+
+    @classmethod
+    def from_settings(cls, settings):
+        """Chave em NETWORKAPI_PUBSUB_SA_KEY_B64 (base64 do JSON do service account)."""
+        return cls(key_json=base64.b64decode(settings.PUBSUB_SA_KEY_B64).decode('utf-8'))
 
     def get(self):
         now = int(time.time())

@@ -18,6 +18,6 @@ class Command(BaseCommand):
         publisher = PubSubRestPublisher(
             project_id=settings.PUBSUB_PROJECT_ID,
             topic=settings.PUBSUB_TOPIC,
-            token_provider=ServiceAccountTokenProvider(settings.PUBSUB_SA_KEY_FILE),
+            token_provider=ServiceAccountTokenProvider.from_settings(settings),
         )
         self.stdout.write(str(relay_pending(publisher)))
