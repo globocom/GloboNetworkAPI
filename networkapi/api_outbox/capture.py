@@ -13,6 +13,7 @@ from contextlib import contextmanager
 from datetime import date, datetime
 from decimal import Decimal
 
+from django.db import transaction
 from django.db.models.signals import post_delete
 from django.db.models.signals import post_save
 from django.db.models.signals import pre_delete
@@ -96,6 +97,18 @@ def _record(table, aggregate_id, op, version, payload):
         status='pending',
         attempts=0,
     )
+    # Outside a managed transaction the row is already committed, so it is safe to publish now.
+    # Inside one, the commit may still fail: leave it to the fallback loop.
+    if not transaction.is_managed():
+        _schedule_publish()
+
+
+def _schedule_publish():
+    from networkapi.api_outbox.relay import publish_pending_now
+
+    thread = threading.Thread(target=publish_pending_now, name='outbox-publish')
+    thread.daemon = True
+    thread.start()
 
 
 def _on_pre_save(sender, instance, raw=False, **kwargs):
