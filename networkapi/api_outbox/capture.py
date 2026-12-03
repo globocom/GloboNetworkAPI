@@ -55,6 +55,11 @@ def _is_tracked(model):
     return model._meta.db_table in TRACKED_TABLES
 
 
+def _is_skipped(model, instance):
+    """Decisão 4 (ADR-0003): vínculos asn_equipment sem equipamento não são replicados."""
+    return model._meta.db_table == 'asn_equipment' and instance.equipment_id is None
+
+
 def _serialize(instance):
     """Column values keyed by DB column name, the same keys the BGP service uses."""
     data = {}
@@ -100,13 +105,13 @@ def _on_pre_save(sender, instance, raw=False, **kwargs):
 
 
 def _on_post_save(sender, instance, created=False, raw=False, **kwargs):
-    if raw or _is_suppressed() or not _is_tracked(sender):
+    if raw or _is_suppressed() or not _is_tracked(sender) or _is_skipped(sender, instance):
         return
     _record(sender._meta.db_table, instance.pk, 'upsert', instance.version, _serialize(instance))
 
 
 def _on_pre_delete(sender, instance, **kwargs):
-    if _is_suppressed() or not _is_tracked(sender):
+    if _is_suppressed() or not _is_tracked(sender) or _is_skipped(sender, instance):
         return
     # Read the state now: the row is gone after the DELETE.
     instance._outbox_delete = (instance.pk, _next_version(sender, instance), _serialize(instance))

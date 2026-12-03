@@ -157,7 +157,9 @@ class OutboxCascadeTest(TestCase):
             (e.aggregate, e.aggregate_id)
             for e in OutboxEvent.objects.filter(op='delete')
         )
-        self.assertEqual(deletes, set([('asn', asn_id), ('asn_equipment', link_id)]))
+        # Decisão 4: o vínculo sem equipamento não é replicado, então não gera delete.
+        self.assertEqual(deletes, set([('asn', asn_id)]))
+        self.assertNotIn(link_id, [e.aggregate_id for e in OutboxEvent.objects.filter(aggregate='asn_equipment')])
 
 
 class OutboxInboundTest(TestCase):
@@ -192,3 +194,15 @@ class OutboxInboundTest(TestCase):
         apply_event(self._envelope(902, 5, '64802'))
         self.assertEqual(apply_event(self._envelope(902, 2, 'velho')), 'stale')
         self.assertEqual(Asn.objects.get(name='64802').version, 5)
+
+
+class OutboxSkipUnlinkedAsnEquipmentTest(TestCase):
+
+    def test_asn_equipment_without_equipment_is_not_captured(self):
+        asn = Asn(name='64900')
+        asn.save()
+        OutboxEvent.objects.all().delete()
+
+        AsnEquipment(asn=asn).save()
+
+        self.assertEqual(OutboxEvent.objects.filter(aggregate='asn_equipment').count(), 0)
