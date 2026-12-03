@@ -3,8 +3,11 @@
 import logging
 from datetime import datetime
 
+from django.conf import settings
+from django.db import connection
+
 from networkapi.api_outbox.models import OutboxEvent
-from networkapi.api_outbox.publisher import build_envelope
+from networkapi.api_outbox.publisher import PubSubRestPublisher, ServiceAccountTokenProvider, build_envelope
 
 log = logging.getLogger(__name__)
 
@@ -57,3 +60,25 @@ def relay_pending(publisher, batch_size=DEFAULT_BATCH_SIZE, max_attempts=DEFAULT
         event.save()
 
     return result
+
+
+def publish_pending_now(batch_size=DEFAULT_BATCH_SIZE):
+    """Publish pending events from a background thread, right after a write (ADR-0003).
+
+    Never raises: a failure leaves the events pending for the fallback loop (publish_outbox).
+    """
+    if not getattr(settings, 'OUTBOX_PUBLISH_ENABLED', False):
+        return None
+    try:
+        publisher = PubSubRestPublisher(
+            project_id=settings.PUBSUB_PROJECT_ID,
+            topic=settings.PUBSUB_TOPIC,
+            token_provider=ServiceAccountTokenProvider.from_settings(settings),
+        )
+        return relay_pending(publisher, batch_size=batch_size)
+    except Exception:  # the events stay pending
+        log.exception('Outbox publish failed; events stay pending for the fallback loop')
+        return None
+    finally:
+        # Each thread has its own DB connection; release it when the thread is done.
+        connection.close()
