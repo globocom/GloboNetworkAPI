@@ -31,7 +31,7 @@ class Command(BaseCommand):
         consumer = PubSubRestConsumer(
             project_id=settings.PUBSUB_PROJECT_ID,
             subscription=settings.PUBSUB_SUBSCRIPTION,
-            token_provider=ServiceAccountTokenProvider(settings.PUBSUB_SA_KEY_FILE),
+            token_provider=ServiceAccountTokenProvider.from_settings(settings),
         )
 
         if options.get('once'):
