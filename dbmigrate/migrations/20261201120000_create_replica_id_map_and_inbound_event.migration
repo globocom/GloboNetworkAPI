@@ -1,0 +1,27 @@
+#-*- coding:utf-8 -*-
+
+SQL_UP = u"""
+-- Maps ids of replicated rows from the BGP service to local ids (ADR-0003, PCEC-850)
+CREATE TABLE `replica_id_map` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `aggregate` VARCHAR(40) NOT NULL,
+  `remote_id` INT NOT NULL,
+  `local_id` INT NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_replica_id_map_aggregate_remote` (`aggregate`, `remote_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Inbound events already applied, to skip redeliveries (ADR-0003, PCEC-850)
+CREATE TABLE `inbound_event` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `event_id` VARCHAR(36) NOT NULL,
+  `processed_at` DATETIME NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_inbound_event_event_id` (`event_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+"""
+
+SQL_DOWN = u"""
+DROP TABLE IF EXISTS `inbound_event`;
+DROP TABLE IF EXISTS `replica_id_map`;
+"""
