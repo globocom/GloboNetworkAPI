@@ -74,6 +74,7 @@ def publish_pending_now(batch_size=DEFAULT_BATCH_SIZE):
             project_id=settings.PUBSUB_PROJECT_ID,
             topic=settings.PUBSUB_TOPIC,
             token_provider=ServiceAccountTokenProvider.from_settings(settings),
+            region=settings.PUBSUB_REGION,
         )
         return relay_pending(publisher, batch_size=batch_size)
     except Exception:  # the events stay pending

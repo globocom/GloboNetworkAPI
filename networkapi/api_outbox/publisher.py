@@ -11,8 +11,7 @@ import time
 
 import requests
 
-PUBSUB_BASE_URL = 'https://pubsub.googleapis.com/v1'
-PUBSUB_PUBLISH_URL = PUBSUB_BASE_URL + '/projects/{project}/topics/{topic}:publish'
+PUBSUB_PUBLISH_URL = 'https://{region}-pubsub.googleapis.com/v1/projects/{project}/topics/{topic}:publish'
 TOKEN_URL = 'https://oauth2.googleapis.com/token'
 PUBSUB_SCOPE = 'https://www.googleapis.com/auth/pubsub'
 JWT_GRANT_TYPE = 'urn:ietf:params:oauth:grant-type:jwt-bearer'
@@ -100,8 +99,8 @@ class ServiceAccountTokenProvider(object):
 class PubSubRestPublisher(object):
     """Publishes envelopes to one topic. The topic must have message ordering enabled."""
 
-    def __init__(self, project_id, topic, token_provider):
-        self._url = PUBSUB_PUBLISH_URL.format(project=project_id, topic=topic)
+    def __init__(self, project_id, topic, token_provider, region='southamerica-east1'):
+        self._url = PUBSUB_PUBLISH_URL.format(region=region, project=project_id, topic=topic)
         self._tokens = token_provider
 
     def publish(self, envelope):

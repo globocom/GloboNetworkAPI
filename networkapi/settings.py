@@ -43,6 +43,9 @@ LOG_QUEUE = os.getenv('NETWORKAPI_LOG_QUEUE', '0') == '1'
 OUTBOX_PUBLISH_ENABLED = os.getenv('NETWORKAPI_OUTBOX_PUBLISH_ENABLED', '0') == '1'
 PUBSUB_PROJECT_ID = os.getenv('NETWORKAPI_PUBSUB_PROJECT_ID', '')
 PUBSUB_TOPIC = os.getenv('NETWORKAPI_PUBSUB_TOPIC', 'networkapi-legacy-bgp-events')
+# Topico tem message ordering + message storage policy restrita a regioes
+# especificas: publicar via endpoint global e rejeitado (FAILED_PRECONDITION).
+PUBSUB_REGION = os.getenv('NETWORKAPI_PUBSUB_REGION', 'southamerica-east1')
 # Chave do service account em base64 (o JSON inteiro). Vem de variavel de CI/CD, nunca do git.
 PUBSUB_SA_KEY_B64 = os.getenv('NETWORKAPI_PUBSUB_SA_KEY_B64', '')
 # Inbound: events from the BGP service (ADR-0003). Consumption stays off until rollout.

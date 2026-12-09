@@ -19,5 +19,6 @@ class Command(BaseCommand):
             project_id=settings.PUBSUB_PROJECT_ID,
             topic=settings.PUBSUB_TOPIC,
             token_provider=ServiceAccountTokenProvider.from_settings(settings),
+            region=settings.PUBSUB_REGION,
         )
         self.stdout.write(str(relay_pending(publisher)))
