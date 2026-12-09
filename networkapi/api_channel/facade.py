@@ -139,7 +139,8 @@ class ChannelV3(object):
 
         for i in envs_vlans:
 
-            environment = Ambiente.get_by_pk(int(i.get('env')))
+            env_id = i.get('env')
+            environment = Ambiente.get_by_pk(int(env_id)) if env_id is not None else None
             env_iface = EnvironmentInterface()
             env_iface.interface = iface
             env_iface.ambiente = environment
