@@ -83,13 +83,13 @@ class EquipAccessEditResource(RestResource):
             equip_access = equipmentaccess_map.get('id_equip_acesso')
             vrf = equipmentaccess_map.get('vrf')
 
-            # Password must NOT be none and 20 is the maxsize and 3 is the
+            # Password must NOT be none and 150 is the maxsize and 3 is the
             # minsize
             if not is_valid_string_maxsize(password, 150) or not is_valid_string_minsize(password, 3):
                 self.log.error(u'Parameter pass is invalid.')
                 raise InvalidValueError(None, 'pass', '****')
 
-            # Enable Pass must NOT be none and 20 is the maxsize and 3 is the
+            # Enable Pass must NOT be none and 150 is the maxsize and 3 is the
             # minsize
             if not is_valid_string_maxsize(enable_pass, 150) or not is_valid_string_minsize(enable_pass, 3):
                 self.log.error(u'Parameter enable_pass is invalid.')

@@ -37,7 +37,7 @@ class IPv6GetAvailableResource(RestResource):
     log = logging.getLogger('IPv6GetAvailableResource')
 
     def handle_get(self, request, user, *args, **kwargs):
-        """Handles GET requests get an IP6 available.
+        """Handles GET requests to get an IP6 available.
 
         URL: ip/availableip6/ip_rede
         """
