@@ -47,9 +47,9 @@ class Ipv4GetAvailableForVipResource(RestResource):
     log = logging.getLogger('Ipv4GetAvailableForVipResource')
 
     def handle_post(self, request, user, *args, **kwargs):
-        """Handles GET requests get an IP4 available for vip_request by evip_id.
+        """Handles POST requests to get an IP4 available for vip_request by evip_id.
 
-        URL: ip/availableip6/vip/id_evip/
+        URL: ip/availableip4/vip/id_evip/
         """
 
         self.log.info('Get an IP4 available for vip_request')

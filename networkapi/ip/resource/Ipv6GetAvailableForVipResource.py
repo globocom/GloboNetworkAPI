@@ -48,7 +48,7 @@ class Ipv6GetAvailableForVipResource(RestResource):
     log = logging.getLogger('Ipv6GetAvailableForVipResource')
 
     def handle_post(self, request, user, *args, **kwargs):
-        """Handles GET requests get an IP6 available for vip_request by evip_id.
+        """Handles POST requests to get an IP6 available for vip_request by evip_id.
 
         URL: ip/availableip6/vip/id_evip
         """

@@ -37,7 +37,7 @@ class IPv4GetAvailableResource(RestResource):
     log = logging.getLogger('IPv4GetAvailableResource')
 
     def handle_get(self, request, user, *args, **kwargs):
-        """Handles GET requests get an IP4 available.
+        """Handles GET requests to get an IP4 available.
 
         URL: ip/availableip4/ip_rede
         """
